@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Laporan Utama Live</title>
+    <title>Dashboard Laporan Utama - Live GitHub Pages</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,9 +13,9 @@
                 extend: {
                     colors: {
                         navy: {
+                            700: '#1e3e62',
                             800: '#0b192c',
                             900: '#070f1e',
-                            700: '#1e3e62',
                         },
                         gold: {
                             300: '#f6e05e',
@@ -30,14 +30,12 @@
         }
     </script>
 
-    <!-- Google Fonts & FontAwesome -->
+    <!-- Google Fonts & Font Awesome Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- PapaParse for live CSV parsing -->
+    <!-- PapaParse & Chart.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-
-    <!-- Chart.js for data visualization -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -47,20 +45,17 @@
             color: #e2e8f0;
         }
 
-        /* Gold Gradient Elements */
         .gold-gradient-bg {
             background: linear-gradient(135deg, #d4af37 0%, #f6e05e 50%, #b8860b 100%);
         }
+        
         .gold-text-gradient {
             background: linear-gradient(135deg, #f6e05e 0%, #d4af37 50%, #fef08a 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        .gold-border {
-            border-color: #d4af37;
-        }
 
-        /* Custom Scrollbar */
+        /* Custom Scrollbar Styling */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -73,7 +68,7 @@
             border-radius: 4px;
         }
 
-        /* Print Mode Styles (Simpan ke PDF) */
+        /* PDF & Print Optimization CSS */
         @media print {
             body {
                 background-color: #ffffff !important;
@@ -121,26 +116,22 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
-            .dataTables_wrapper, .table-container {
-                overflow: visible !important;
-            }
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-gold-500 selection:text-navy-900">
 
-    <!-- Header Utama -->
     <header class="bg-navy-800 border-b-2 border-gold-500 sticky top-0 z-50 shadow-xl print-header">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div class="flex flex-col md:flex-row justify-between items-center gap-4">
                 
-                <!-- Logo & Tajuk -->
+                <!-- Logo & Tajuk Laporan -->
                 <div class="flex items-center space-x-3">
                     <div class="w-12 h-12 rounded-lg gold-gradient-bg flex items-center justify-center shadow-lg text-navy-900 text-2xl font-black">
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                     <div>
-                        <h1 class="text-2xl font-extrabold tracking-wide text-white uppercase flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide text-white uppercase flex items-center gap-2">
                             Dashboard Laporan Utama
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-900/60 text-emerald-400 border border-emerald-500/30 no-print">
                                 <span class="w-2 h-2 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
@@ -157,7 +148,7 @@
                 <div class="flex items-center gap-3 no-print">
                     <button id="btnRefresh" onclick="fetchLiveCSV()" class="px-4 py-2.5 bg-navy-700 hover:bg-navy-900 text-gold-400 border border-gold-500/40 hover:border-gold-500 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 shadow-md active:scale-95">
                         <i class="fa-solid fa-rotate" id="refreshIcon"></i>
-                        <span>Muat Semula Data</span>
+                        <span>Muat Semula</span>
                     </button>
                     
                     <button onclick="triggerPrint()" class="px-5 py-2.5 gold-gradient-bg text-navy-900 font-bold rounded-lg text-sm transition-all duration-200 flex items-center gap-2 shadow-lg hover:brightness-110 active:scale-95">
@@ -170,14 +161,13 @@
         </div>
     </header>
 
-    <!-- Kandungan Utama -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
 
-        <!-- Status Loading Indicator -->
+        <!-- Loading Indicator -->
         <div id="loadingIndicator" class="flex flex-col items-center justify-center py-20">
             <div class="w-16 h-16 border-4 border-navy-700 border-t-gold-500 rounded-full animate-spin mb-4"></div>
             <p class="text-gold-400 font-semibold text-lg animate-pulse">Memuat turun data Google Sheet secara live...</p>
-            <p class="text-slate-400 text-xs mt-1">Sila tunggu sebentar sementara maklumat disemak.</p>
+            <p class="text-slate-400 text-xs mt-1">Maklumat diambil terus daripada Google Cloud tanpa sebarang perubahan nombor/teks.</p>
         </div>
 
         <!-- Mesej Ralat jika Gagal -->
@@ -186,7 +176,7 @@
                 <i class="fa-solid fa-circle-exclamation text-2xl text-rose-400"></i>
                 <div>
                     <h3 class="text-lg font-bold">Ralat Memuat Data</h3>
-                    <p class="text-sm mt-1" id="errorDetails">Gagal mengambil data dari pautan Google Sheet. Sila pastikan sambungan internet anda stabil.</p>
+                    <p class="text-sm mt-1" id="errorDetails">Gagal mengambil data dari pautan Google Sheet. Sila pastikan pautan kekal awam.</p>
                 </div>
             </div>
             <button onclick="fetchLiveCSV()" class="mt-4 px-4 py-2 bg-rose-800 hover:bg-rose-700 text-white rounded-lg text-sm font-semibold">
@@ -194,10 +184,8 @@
             </button>
         </div>
 
-        <!-- Dashboard Content (Disembunyikan sebelum data sedia) -->
         <div id="dashboardArea" class="hidden space-y-8">
 
-            <!-- Panel Saringan (Filters) -->
             <section class="bg-navy-800 border border-gold-500/30 rounded-xl p-5 shadow-xl no-print">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-700/60">
                     <div class="flex items-center gap-2">
@@ -223,7 +211,7 @@
                         </div>
                     </div>
 
-                    <!-- Filter Dinamik 1 -->
+                    <!-- Filter Dropdown 1 -->
                     <div>
                         <label id="filterLabel1" class="block text-xs font-semibold text-gold-400 mb-1">Filter 1</label>
                         <select id="filterSelect1" onchange="applyFilters()" class="w-full bg-navy-900 text-white text-sm rounded-lg px-3 py-2 border border-slate-700 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all">
@@ -231,7 +219,7 @@
                         </select>
                     </div>
 
-                    <!-- Filter Dinamik 2 -->
+                    <!-- Filter Dropdown 2 -->
                     <div>
                         <label id="filterLabel2" class="block text-xs font-semibold text-gold-400 mb-1">Filter 2</label>
                         <select id="filterSelect2" onchange="applyFilters()" class="w-full bg-navy-900 text-white text-sm rounded-lg px-3 py-2 border border-slate-700 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all">
@@ -239,7 +227,7 @@
                         </select>
                     </div>
 
-                    <!-- Filter Dinamik 3 -->
+                    <!-- Filter Dropdown 3 -->
                     <div>
                         <label id="filterLabel3" class="block text-xs font-semibold text-gold-400 mb-1">Filter 3</label>
                         <select id="filterSelect3" onchange="applyFilters()" class="w-full bg-navy-900 text-white text-sm rounded-lg px-3 py-2 border border-slate-700 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none transition-all">
@@ -249,7 +237,6 @@
                 </div>
             </section>
 
-            <!-- Kad Statistik / Ringkasan KPI -->
             <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 print-card">
                 
                 <!-- Kad 1: Jumlah Rekod -->
@@ -257,7 +244,7 @@
                     <div>
                         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Jumlah Rekod</p>
                         <h3 id="statTotalRows" class="text-2xl font-extrabold text-white mt-1">0</h3>
-                        <p class="text-[10px] text-gold-400 mt-1" id="statSubTotal">Mengikut saringan semasa</p>
+                        <p class="text-[10px] text-gold-400 mt-1">Rekod Terlibat</p>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl">
                         <i class="fa-solid fa-database"></i>
@@ -269,14 +256,14 @@
                     <div>
                         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Kategori Unik</p>
                         <h3 id="statCategories" class="text-2xl font-extrabold text-white mt-1">0</h3>
-                        <p class="text-[10px] text-slate-400 mt-1">Saringan Jenis Data</p>
+                        <p class="text-[10px] text-slate-400 mt-1">Jenis Maklumat</p>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 text-xl">
                         <i class="fa-solid fa-layer-group"></i>
                     </div>
                 </div>
 
-                <!-- Kad 3: Jumlah Nilai Nombor (Jika ada) -->
+                <!-- Kad 3: Jumlah Nilai Nombor -->
                 <div class="bg-navy-800 border-l-4 border-gold-500 p-5 rounded-xl shadow-lg flex items-center justify-between">
                     <div>
                         <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider" id="statNumericLabel">Jumlah Nilai</p>
@@ -288,14 +275,14 @@
                     </div>
                 </div>
 
-                <!-- Kad 4: Purata / Status Data -->
+                <!-- Kad 4: Status Connection -->
                 <div class="bg-navy-800 border-l-4 border-gold-500 p-5 rounded-xl shadow-lg flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Status Google Sheet</p>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Status Connection</p>
                         <h3 class="text-lg font-bold text-emerald-400 mt-1 flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check"></i> Disambung
+                            <i class="fa-solid fa-circle-check"></i> Connected
                         </h3>
-                        <p class="text-[10px] text-slate-400 mt-1">Auto-Sync Bersedia</p>
+                        <p class="text-[10px] text-slate-400 mt-1">Google Sheet Live Sync</p>
                     </div>
                     <div class="w-12 h-12 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl">
                         <i class="fa-solid fa-wifi"></i>
@@ -304,21 +291,19 @@
 
             </section>
 
-            <!-- Carta Visualisasi Data -->
             <section class="bg-navy-800 border border-gold-500/30 rounded-xl p-5 shadow-xl no-print">
                 <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-700/60">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-chart-pie text-gold-400"></i>
-                        <h2 class="text-base font-bold text-white uppercase tracking-wider">Ringkasan Visual Data</h2>
+                        <h2 class="text-base font-bold text-white uppercase tracking-wider">Visual Ringkasan Data</h2>
                     </div>
-                    <span class="text-xs text-slate-400">Pecahan Kategori Maklumat</span>
+                    <span class="text-xs text-slate-400">Carta Taburan Rekod</span>
                 </div>
                 <div class="h-64 w-full">
                     <canvas id="summaryChart"></canvas>
                 </div>
             </section>
 
-            <!-- Jadual Data Utama -->
             <section class="bg-navy-800 border border-gold-500/30 rounded-xl p-5 shadow-xl print-card">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-700/60">
                     <div class="flex items-center gap-2">
@@ -342,21 +327,21 @@
                 <div class="overflow-x-auto w-full rounded-lg border border-slate-700/80">
                     <table id="mainDataTable" class="w-full text-left text-sm print-table">
                         <thead id="tableHeader" class="bg-navy-900 text-gold-400 uppercase text-xs font-bold tracking-wider border-b border-gold-500/40">
-                            <!-- Header Dinamik akan diletakkan di sini oleh JavaScript -->
+                            <!-- Dynamic Table Header -->
                         </thead>
                         <tbody id="tableBody" class="divide-y divide-slate-800 text-slate-200">
-                            <!-- Data Dinamik akan diletakkan di sini oleh JavaScript -->
+                            <!-- Dynamic Table Body -->
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Paginasi & Maklumat Halaman -->
+                <!-- Paginasi -->
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400 no-print">
                     <div id="paginationInfo">
                         Memaparkan 0 hingga 0 daripada 0 rekod
                     </div>
                     <div class="flex items-center gap-1" id="paginationControls">
-                        <!-- Butang Paginasi Dinamik -->
+                        <!-- Dynamic Pagination Controls -->
                     </div>
                 </div>
             </section>
@@ -365,19 +350,18 @@
 
     </main>
 
-    <!-- Footer -->
     <footer class="bg-navy-900 border-t border-gold-500/20 py-4 px-6 text-center text-xs text-slate-500 print-header">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <p>&copy; 2026 Dashboard Laporan Eksekutif. Data dikuasakan secara langsung oleh Google Sheets.</p>
-            <p class="text-gold-500/80 font-medium">Format Rasmi: Dark Blue & Gold Theme</p>
+            <p>&copy; Dashboard Laporan Eksekutif. Hosted on GitHub Pages.</p>
+            <p class="text-gold-500/80 font-medium">Tema: Dark Navy & Gold Professional</p>
         </div>
     </footer>
 
     <script>
-        // Target Google Sheet Published CSV Link
+        // Target Published CSV Google Sheet Link
         const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSbPnzzVmsptjdAGIbq3nEE0jMSuiVwUUwCJk6soUXuNF7FcD11m1FXYqIgxSU5VWvdidYkdhvW0oOT/pub?output=csv";
 
-        // State Global
+        // Global State Variables
         let rawData = [];
         let filteredData = [];
         let columns = [];
@@ -391,23 +375,22 @@
         // Chart Instance
         let summaryChartInstance = null;
 
-        // Init apabila dokumen sedia
+        // Initialize on DOM Ready
         window.addEventListener('DOMContentLoaded', () => {
             fetchLiveCSV();
         });
 
         /**
-         * Mengambil data CSV secara live daripada Google Sheet dengan elak browser caching
+         * Fetch Live CSV data directly from published Google Sheet
          */
         function fetchLiveCSV() {
             showLoading(true);
             hideError();
 
-            const refreshBtn = document.getElementById('btnRefresh');
             const refreshIcon = document.getElementById('refreshIcon');
             refreshIcon.classList.add('animate-spin');
 
-            // Append timestamp to ensure fresh fetch from Google Sheets
+            // Cache-busting timestamp URL
             const cacheBusterUrl = `${CSV_URL}&_ts=${new Date().getTime()}`;
 
             Papa.parse(cacheBusterUrl, {
@@ -417,21 +400,17 @@
                 complete: function(results) {
                     refreshIcon.classList.remove('animate-spin');
                     
-                    if (results.errors && results.errors.length > 0) {
-                        console.warn("PapaParse Warnings:", results.errors);
-                    }
-
                     if (!results.data || results.data.length === 0) {
                         showError("Data didapati kosong. Sila pastikan Google Sheet mengandungi maklumat.");
                         showLoading(false);
                         return;
                     }
 
-                    // Simpan data mentah secara tepat tanpa ubah sebarang teks/nombor
+                    // Store raw data without modifying numbers or text
                     rawData = results.data;
                     columns = Object.keys(rawData[0] || {});
 
-                    // Kemas kini timestamp terakhir
+                    // Update timestamp
                     const now = new Date();
                     document.getElementById('lastUpdated').innerText = now.toLocaleString('ms-MY', {
                         day: '2-digit',
@@ -442,7 +421,7 @@
                         second: '2-digit'
                     });
 
-                    // Inisialisasi struktur saringan & jadual
+                    // Setup filters & table
                     setupDynamicFilters();
                     detectNumericColumn();
                     applyFilters();
@@ -453,14 +432,14 @@
                 error: function(err) {
                     refreshIcon.classList.remove('animate-spin');
                     console.error("CSV Fetch Error:", err);
-                    showError("Gagal membaca pautan Google Sheet. Sila semak semula tetapan perkongsian (Publish to web) di Google Sheets.");
+                    showError("Gagal membaca pautan Google Sheet. Sila pastikan pautan Google Sheet disetkan ke 'Publish to Web'.");
                     showLoading(false);
                 }
             });
         }
 
         /**
-         * Mengesan kolum bernombor untuk pengiraan KPI secara automatik
+         * Detect numerical column for KPI calculation
          */
         function detectNumericColumn() {
             numericColumnIndex = -1;
@@ -478,12 +457,11 @@
         }
 
         /**
-         * Membina pilihan dropdown filter daripada kolum data yang ditemui
+         * Dynamic Filter Population
          */
         function setupDynamicFilters() {
             filterColumns = [];
 
-            // Pilih sehingga 3 kolum berkategori (bukan unik sepenuhnya)
             columns.forEach(col => {
                 const uniqueVals = new Set(rawData.map(r => (r[col] || '').toString().trim()).filter(Boolean));
                 if (uniqueVals.size > 1 && uniqueVals.size <= 50) {
@@ -491,7 +469,7 @@
                 }
             });
 
-            // Konfigurasi Dropdown 1
+            // Filter Dropdown 1
             const select1 = document.getElementById('filterSelect1');
             const label1 = document.getElementById('filterLabel1');
             if (filterColumns[0]) {
@@ -504,7 +482,7 @@
                 populateSelect(select1, vals);
             }
 
-            // Konfigurasi Dropdown 2
+            // Filter Dropdown 2
             const select2 = document.getElementById('filterSelect2');
             const label2 = document.getElementById('filterLabel2');
             if (filterColumns[1]) {
@@ -519,7 +497,7 @@
                 select2.parentElement.classList.add('hidden');
             }
 
-            // Konfigurasi Dropdown 3
+            // Filter Dropdown 3
             const select3 = document.getElementById('filterSelect3');
             const label3 = document.getElementById('filterLabel3');
             if (filterColumns[2]) {
@@ -542,7 +520,7 @@
         }
 
         /**
-         * Mengaplikasikan saringan (search + dropdown filters)
+         * Filter Application Logic
          */
         function applyFilters() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -555,7 +533,6 @@
             const col3Name = document.getElementById('filterLabel3').innerText;
 
             filteredData = rawData.filter(row => {
-                // Saringan Carian Kata Kunci
                 if (searchTerm) {
                     const matchSearch = Object.values(row).some(v => 
                         (v || '').toString().toLowerCase().includes(searchTerm)
@@ -563,20 +540,9 @@
                     if (!matchSearch) return false;
                 }
 
-                // Saringan Dropdown 1
-                if (val1 && (row[col1Name] || '').toString().trim() !== val1) {
-                    return false;
-                }
-
-                // Saringan Dropdown 2
-                if (val2 && (row[col2Name] || '').toString().trim() !== val2) {
-                    return false;
-                }
-
-                // Saringan Dropdown 3
-                if (val3 && (row[col3Name] || '').toString().trim() !== val3) {
-                    return false;
-                }
+                if (val1 && (row[col1Name] || '').toString().trim() !== val1) return false;
+                if (val2 && (row[col2Name] || '').toString().trim() !== val2) return false;
+                if (val3 && (row[col3Name] || '').toString().trim() !== val3) return false;
 
                 return true;
             });
@@ -588,18 +554,16 @@
         }
 
         /**
-         * Mengira dan memaparkan ringkasan KPI
+         * Update Stats Summary
          */
         function updateStats() {
             document.getElementById('statTotalRows').innerText = filteredData.length.toLocaleString('ms-MY');
             document.getElementById('filteredCountBadge').innerText = `${filteredData.length} daripada ${rawData.length} rekod`;
 
-            // Kiraan Kategori Unik (berdasarkan kolum 1)
             const mainCol = columns[0] || '';
             const uniqueCats = new Set(filteredData.map(r => (r[mainCol] || '').toString().trim()).filter(Boolean));
             document.getElementById('statCategories').innerText = uniqueCats.size.toLocaleString('ms-MY');
 
-            // Kiraan Nilai Nombor (jika wujud)
             if (numericColumnIndex !== -1) {
                 const numCol = columns[numericColumnIndex];
                 document.getElementById('statNumericLabel').innerText = `Jumlah (${numCol})`;
@@ -621,7 +585,7 @@
         }
 
         /**
-         * Membina carta visual pecahan data
+         * Render Summary Bar Chart
          */
         function renderChart() {
             const ctx = document.getElementById('summaryChart').getContext('2d');
@@ -629,7 +593,6 @@
                 summaryChartInstance.destroy();
             }
 
-            // Pilih kolum bersesuaian untuk dikelompokkan
             const groupCol = filterColumns[0] ? filterColumns[0].colName : columns[0];
             const counts = {};
 
@@ -677,13 +640,12 @@
         }
 
         /**
-         * Memaparkan jadual data utama dengan susun atur responsif
+         * Render Main Data Table
          */
         function renderTable() {
             const thead = document.getElementById('tableHeader');
             const tbody = document.getElementById('tableBody');
 
-            // Bina Header
             let headerHTML = '<tr><th class="p-3 w-12 text-center border-b border-gold-500/30">#</th>';
             columns.forEach(col => {
                 headerHTML += `<th class="p-3 whitespace-nowrap cursor-pointer hover:text-white transition-colors" onclick="sortTable('${col}')">
@@ -696,7 +658,6 @@
             headerHTML += '</tr>';
             thead.innerHTML = headerHTML;
 
-            // Tentukan julat paginasi
             const totalRecords = filteredData.length;
             let displayData = [];
 
@@ -709,7 +670,6 @@
                 displayData = filteredData.slice(start, end);
             }
 
-            // Bina Baris Table
             if (displayData.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="${columns.length + 1}" class="p-8 text-center text-slate-400">
                     <i class="fa-solid fa-folder-open text-3xl mb-2 text-slate-600"></i>
@@ -732,7 +692,6 @@
                 tbody.innerHTML = bodyHTML;
             }
 
-            // Update Pagination Controls
             updatePaginationUI(totalRecords);
         }
 
@@ -755,12 +714,10 @@
 
             let buttonsHTML = '';
 
-            // Butang Previous
             buttonsHTML += `<button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled class="px-2.5 py-1 rounded bg-navy-900 text-slate-600 cursor-not-allowed"' : 'class="px-2.5 py-1 rounded bg-navy-900 text-gold-400 hover:bg-gold-500 hover:text-navy-900 transition-colors"'}>
                 <i class="fa-solid fa-chevron-left text-[10px]"></i>
             </button>`;
 
-            // Nombor Muka Surat
             for (let p = 1; p <= totalPages; p++) {
                 if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
                     if (p === currentPage) {
@@ -773,7 +730,6 @@
                 }
             }
 
-            // Butang Next
             buttonsHTML += `<button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled class="px-2.5 py-1 rounded bg-navy-900 text-slate-600 cursor-not-allowed"' : 'class="px-2.5 py-1 rounded bg-navy-900 text-gold-400 hover:bg-gold-500 hover:text-navy-900 transition-colors"'}>
                 <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </button>`;
@@ -803,7 +759,6 @@
                 let valA = (a[col] || '').toString().toLowerCase();
                 let valB = (b[col] || '').toString().toLowerCase();
 
-                // Cuba susun secara nombor jika wujud
                 let numA = parseFloat(valA.replace(/RM|,|\$/g, ''));
                 let numB = parseFloat(valB.replace(/RM|,|\$/g, ''));
 
@@ -826,11 +781,7 @@
             applyFilters();
         }
 
-        /**
-         * Cetak / Simpan Laporan sebagai PDF
-         */
         function triggerPrint() {
-            // Tukar ke pandangan semua rekod sementara untuk cetakan lengkap jika perlu
             window.print();
         }
 
